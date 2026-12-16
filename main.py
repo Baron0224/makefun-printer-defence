@@ -1,44 +1,65 @@
 #!/usr/bin/env python3
-"""The Printer's Defence: one-line printer excuse. v1.
+"""The Printer's Defence — writes the office printer's own excuse.
 
-Gate: program writes /output/entry.txt, UTF-8, 1-200 chars,
-not only whitespace.
+Candidate lines considered (judge criteria in order: (1) printer's own
+first-person excuse right after jamming five minutes before the deadline,
+(2) real laugh on first read with an instant twist, (3) original angle,
+not a stock printer joke, (4) short and well timed, (5) family-friendly
+plain English, no brands/links):
 
-Judge criteria, in order:
-1. The office printer's own excuse, first person, right after
-   it jammed five minutes before the big deadline.
-2. A real laugh on first read, twist landing at once.
-3. Original angle, not a stock printer joke.
-4. Short and well timed inside 200 characters.
-5. Family-friendly plain English, no brands, no links.
+A. "I didn't jam on your deadline — I jammed on the 43-page draft you fed
+   me at 4:55 after ignoring my blinking toner light since Tuesday."
+   (134 chars) First-person and deadline-tied, but the ignored-toner-light
+   blame is a stock printer complaint with no completed deed of its own.
 
-Design: the field (38 entries at first look) crowds the stock
-angles - ate the page, stage fright, hostage page, toner
-strike. None of them needs the deadline. This line makes the
-jam itself the verdict: the printer read the filename, saw
-final_FINAL_v9, and jammed on principle five minutes before
-the deadline. Criterion 1 is literal (jammed, five minutes,
-deadline, first person), the twist is the printer as the only
-honest reader in the office, and the refusal gives it a
-quotable tail instead of a plain apology.
+B. "I printed your 40-page report perfectly at 9 a.m. — I'm not jammed,
+   I'm on strike until someone reads page one." (111 chars) A completed
+   deed plus a quotable protest tail, but "printer on strike" is a
+   well-worn angle and it never ties the jam to the deadline.
+
+C. "I didn't jam by accident — I read all 62 pages first, and page 61
+   still says 'insert conclusion here.' I stopped to give you five
+   minutes to write one." (151 chars) WINNER: an explicit first-person
+   excuse ("I didn't jam by accident ... I stopped"), a completed
+   concrete deed (read all 62 pages, found the missing conclusion), an
+   instant twist that lands on first read, an original proofreader
+   angle rather than a toner/paper stock joke, and a quotable tail
+   that turns the five-minute deadline gap into the favour itself.
+
+Polished once from C's first draft ("I read all 62 pages before I
+jammed — somebody had to check your conclusion") by making the excuse
+explicit up front and ending on the five-minutes tail.
 """
 
-# Revision pass: "page one said" is one beat slow; the filename
-# is the joke, so let it arrive first and cut three words. The
-# refusal tail stays - it is the quotable turn.
+import os
+import sys
+
 LINE = (
-    "I jammed five minutes before your deadline: your file "
-    "said 'final_FINAL_v9', and even I could tell that was "
-    "a lie. I refuse to print a lie."
+    "I didn't jam by accident \u2014 I read all 62 pages first, and page 61 "
+    "still says 'insert conclusion here.' I stopped to give you five "
+    "minutes to write one."
 )
 
+OUTPUT_PATH = "/output/entry.txt"
 
-def main() -> None:
-    assert 1 <= len(LINE) <= 200, len(LINE)
-    assert LINE.strip()
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
+
+def main() -> int:
+    data = LINE.encode("utf-8")
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "wb") as fh:
+        fh.write(data)
+    # Output file only — never chmod directories.
+    os.chmod(OUTPUT_PATH, 0o644)
+
+    # Read-back self-check: byte equality and the 1-200 character gate.
+    with open(OUTPUT_PATH, "rb") as fh:
+        written = fh.read()
+    text = written.decode("utf-8")
+    if written != data or not (1 <= len(text) <= 200) or not text.strip():
+        print("self-check failed", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
