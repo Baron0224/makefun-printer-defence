@@ -58,6 +58,37 @@ def main() -> int:
     if written != data or not (1 <= len(text) <= 200) or not text.strip():
         print("self-check failed", file=sys.stderr)
         return 1
+
+    # Revision: enforce the brief's content gates in code, not just in the
+    # docstring, so a future edit to LINE cannot silently break them.
+    # (a) The excuse must be the printer speaking in first person.
+    if not text.startswith("I "):
+        print("self-check failed: line is not first-person", file=sys.stderr)
+        return 1
+    # (b) Exactly one line: no newline or carriage return anywhere.
+    if "\n" in text or "\r" in text:
+        print("self-check failed: line is not a single line", file=sys.stderr)
+        return 1
+    # (c) No URLs and no brand-like tokens (the brief bans brands/links):
+    # reject scheme/www/domain patterns and known printer/tech brands.
+    lowered = text.lower()
+    url_markers = ("http://", "https://", "www.", "://")
+    brand_tokens = (
+        "canon", "epson", "xerox", "lexmark", "brother", "samsung",
+        "hewlett", "packard", "apple", "google", "microsoft", "dell",
+        "ricoh", "kyocera", "oki", "hp",
+    )
+    domain_suffixes = (".com", ".net", ".org", ".io", ".co", ".cn")
+    if (
+        any(marker in lowered for marker in url_markers)
+        or any(suffix in lowered for suffix in domain_suffixes)
+        or any(
+            token.strip(".,'\"!?;:()").lower() in brand_tokens
+            for token in text.split()
+        )
+    ):
+        print("self-check failed: line contains a URL or brand token", file=sys.stderr)
+        return 1
     return 0
 
 
